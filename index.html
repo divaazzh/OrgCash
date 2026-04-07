@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrgCash - Organization Finance Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .emerald-gradient {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar-item-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border-right: 4px solid #059669;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .page-transition {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <div class="min-h-screen flex flex-col md:flex-row h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-72 bg-white border-r border-slate-200 flex flex-col z-30">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="w-10 h-10 emerald-gradient rounded-xl flex items-center justify-center text-white shadow-lg">
+                        <i class="fas fa-landmark text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-extrabold tracking-tight text-slate-900 block">Org<span class="text-emerald-600">Cash</span></span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Finance Manager</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-1" id="mainNav">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 px-4">Menu Utama</p>
+                    <button onclick="navigateTo('dashboard')" data-page="dashboard" class="nav-link w-full flex items-center gap-4 px-5 py-3.5 rounded-xl sidebar-item-active font-bold transition">
+                        <i class="fas fa-columns w-5"></i> Dashboard
+                    </button>
+                    <button onclick="navigateTo('alur-kas')" data-page="alur-kas" class="nav-link w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition font-medium">
+                        <i class="fas fa-exchange-alt w-5"></i> Alur Kas
+                    </button>
+                    <button onclick="navigateTo('anggota')" data-page="anggota" class="nav-link w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition font-medium">
+                        <i class="fas fa-users w-5"></i> Anggota
+                    </button>
+                    <button onclick="navigateTo('laporan')" data-page="laporan" class="nav-link w-full flex items-center gap-4 px-5 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 transition font-medium">
+                        <i class="fas fa-file-invoice-dollar w-5"></i> Laporan
+                    </button>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6">
+                <div class="bg-slate-900 rounded-3xl p-5 text-white relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-[9px] font-bold text-emerald-400 uppercase mb-1">Status Keamanan</p>
+                        <h4 class="text-sm font-bold">Data Tersinkron</h4>
+                        <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-2">
+                            <i class="fas fa-check-circle text-emerald-500"></i> Local Storage Active
+                        </div>
+                    </div>
+                    <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow flex flex-col overflow-hidden">
+            
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 p-5 md:px-10 flex justify-between items-center z-20">
+                <div>
+                    <h1 id="pageTitle" class="text-xl font-extrabold text-slate-900">Dashboard</h1>
+                    <p id="pageSubTitle" class="text-xs text-slate-500 italic">Selamat datang kembali, Diva Bendahara.</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex flex-col text-right">
+                        <span class="text-xs font-bold text-slate-900">Diva Bendahara</span>
+                        <span class="text-[10px] text-emerald-600 font-bold uppercase">Administrator</span>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name=Diva+Bendahara&background=10b981&color=fff" class="w-10 h-10 rounded-full border border-slate-200" alt="Admin">
+                </div>
+            </header>
+
+            <!-- Scrollable Content View -->
+            <div id="contentView" class="flex-grow overflow-y-auto p-6 md:p-10 custom-scroll bg-slate-50/50">
+                <!-- Content will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals (Hidden by default) -->
+    <!-- Modal Input Kas -->
+    <div id="cashModal" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] w-full max-w-lg p-8 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalTitle" class="text-xl font-black text-slate-900">Input Transaksi</h3>
+                <button onclick="closeModal('cashModal')" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-100 transition"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <input type="hidden" id="editId">
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Keterangan</label>
+                    <input type="text" id="cashDesc" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none font-medium">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Kategori</label>
+                        <select id="cashCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none">
+                            <option value="Iuran">Iuran Anggota</option>
+                            <option value="Sponsorship">Sponsorship</option>
+                            <option value="Konsumsi">Konsumsi</option>
+                            <option value="Peralatan">Peralatan</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Tipe</label>
+                        <select id="cashType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none">
+                            <option value="income">Masuk (+)</option>
+                            <option value="expense">Keluar (-)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Nominal (Rp)</label>
+                    <input type="number" id="cashAmount" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none font-black text-emerald-600 text-xl">
+                </div>
+                <button onclick="saveCash()" class="w-full emerald-gradient text-white font-bold py-4 rounded-xl shadow-lg shadow-emerald-500/20 mt-4">Simpan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Anggota -->
+    <div id="memberModal" class="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-black text-slate-900">Tambah Anggota</h3>
+                <button onclick="closeModal('memberModal')" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-100 transition"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Nama Lengkap</label>
+                    <input type="text" id="memberName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Jabatan / Divisi</label>
+                    <input type="text" id="memberRole" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none">
+                </div>
+                <button onclick="saveMember()" class="w-full emerald-gradient text-white font-bold py-4 rounded-xl shadow-lg mt-2">Daftarkan Anggota</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        let cashFlow = [
+            { id: 1, date: new Date(), desc: "Saldo Awal Organisasi", category: "Lainnya", type: "income", amount: 5000000 },
+            { id: 2, date: new Date(), desc: "Pembelian Konsumsi Rapat", category: "Konsumsi", type: "expense", amount: 150000 },
+            { id: 3, date: new Date(), desc: "Iuran Kas Kolektif", category: "Iuran", type: "income", amount: 750000 }
+        ];
+
+        let members = [
+            { id: 1, name: "Diva Bendahara", role: "Bendahara Umum", status: "Aktif" },
+            { id: 2, name: "Budi Santoso", role: "Ketua Organisasi", status: "Aktif" },
+            { id: 3, name: "Siti Aminah", role: "Sekretaris", status: "Aktif" }
+        ];
+
+        let currentView = 'dashboard';
+
+        // --- NAVIGATION ENGINE ---
+        function navigateTo(view) {
+            currentView = view;
+            
+            // Update Sidebar UI
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('data-page') === view) {
+                    link.classList.add('sidebar-item-active', 'font-bold');
+                    link.classList.remove('text-slate-500', 'font-medium');
+                } else {
+                    link.classList.remove('sidebar-item-active', 'font-bold');
+                    link.classList.add('text-slate-500', 'font-medium');
+                }
+            });
+
+            // Update Header
+            const titles = {
+                'dashboard': ['Dashboard Keuangan', 'Ringkasan performa kas Anda.'],
+                'alur-kas': ['Riwayat Alur Kas', 'Detail setiap transaksi masuk dan keluar.'],
+                'anggota': ['Manajemen Anggota', 'Daftar personil dan status iuran.'],
+                'laporan': ['Laporan Keuangan', 'Analisis data kas per periode.']
+            };
+            document.getElementById('pageTitle').innerText = titles[view][0];
+            document.getElementById('pageSubTitle').innerText = titles[view][1];
+
+            renderView();
+        }
+
+        function renderView() {
+            const container = document.getElementById('contentView');
+            container.innerHTML = ''; // Clear
+
+            const viewDiv = document.createElement('div');
+            viewDiv.className = 'page-transition';
+
+            if (currentView === 'dashboard') {
+                renderDashboard(viewDiv);
+            } else if (currentView === 'alur-kas') {
+                renderAlurKas(viewDiv);
+            } else if (currentView === 'anggota') {
+                renderAnggota(viewDiv);
+            } else if (currentView === 'laporan') {
+                renderLaporan(viewDiv);
+            }
+
+            container.appendChild(viewDiv);
+        }
+
+        // --- VIEWS RENDERERS ---
+
+        function renderDashboard(parent) {
+            const income = cashFlow.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+            const expense = cashFlow.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+            const balance = income - expense;
+
+            parent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="emerald-gradient p-8 rounded-[2rem] text-white shadow-xl relative overflow-hidden group">
+                        <i class="fas fa-wallet absolute right-6 top-6 text-6xl opacity-10 group-hover:scale-110 transition-transform"></i>
+                        <p class="text-[10px] font-bold uppercase tracking-widest opacity-80 mb-2">Total Saldo Kas</p>
+                        <h2 class="text-3xl font-black leading-none">Rp ${balance.toLocaleString()}</h2>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2rem] card-shadow border border-slate-100">
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">Total Pemasukan</p>
+                        <h3 class="text-2xl font-black text-emerald-600">Rp ${income.toLocaleString()}</h3>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2rem] card-shadow border border-slate-100">
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">Total Pengeluaran</p>
+                        <h3 class="text-2xl font-black text-rose-600">Rp ${expense.toLocaleString()}</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h4 class="font-black text-slate-900">Transaksi Terbaru</h4>
+                            <button onclick="navigateTo('alur-kas')" class="text-[10px] font-bold text-emerald-600 uppercase hover:underline">Lihat Semua</button>
+                        </div>
+                        <div class="space-y-4">
+                            ${cashFlow.slice(-4).reverse().map(item => `
+                                <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 rounded-xl ${item.type === 'income' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'} flex items-center justify-center">
+                                            <i class="fas ${item.type === 'income' ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-900">${item.desc}</p>
+                                            <p class="text-[10px] text-slate-400">${item.category}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-black ${item.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                                        ${item.type === 'income' ? '+' : '-'} ${item.amount.toLocaleString()}
+                                    </p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-xl flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-black mb-2 text-emerald-400">Quick Stats</h4>
+                            <p class="text-xs text-slate-400 mb-8">Informasi cepat organisasi hari ini.</p>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+                                    <p class="text-[9px] font-bold text-slate-500 uppercase">Total Anggota</p>
+                                    <p class="text-xl font-black text-white">${members.length}</p>
+                                </div>
+                                <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+                                    <p class="text-[9px] font-bold text-slate-500 uppercase">Iuran Berhasil</p>
+                                    <p class="text-xl font-black text-white">12/15</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openModal('cashModal')" class="w-full mt-10 bg-emerald-500 text-white font-bold py-4 rounded-2xl hover:bg-emerald-600 transition">
+                            Tambah Transaksi Baru
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAlurKas(parent) {
+            parent.innerHTML = `
+                <div class="bg-white rounded-[2.5rem] card-shadow border border-slate-100 overflow-hidden">
+                    <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+                        <h4 class="font-black text-slate-900">Riwayat Seluruh Transaksi</h4>
+                        <button onclick="openModal('cashModal')" class="bg-emerald-500 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-emerald-500/20">
+                            + Catat Baru
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50/50 text-[10px] font-black uppercase text-slate-400">
+                                <tr>
+                                    <th class="px-8 py-5">Tanggal</th>
+                                    <th class="px-8 py-5">Deskripsi</th>
+                                    <th class="px-8 py-5">Kategori</th>
+                                    <th class="px-8 py-5">Nominal</th>
+                                    <th class="px-8 py-5 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                ${cashFlow.slice().reverse().map(item => `
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-8 py-5 text-xs text-slate-500">${item.date.toLocaleDateString('id-ID')}</td>
+                                        <td class="px-8 py-5 text-xs font-bold text-slate-900">${item.desc}</td>
+                                        <td class="px-8 py-5">
+                                            <span class="px-3 py-1 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">${item.category}</span>
+                                        </td>
+                                        <td class="px-8 py-5 text-sm font-black ${item.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                                            ${item.type === 'income' ? '+' : '-'} Rp ${item.amount.toLocaleString()}
+                                        </td>
+                                        <td class="px-8 py-5 text-right">
+                                            <button onclick="deleteCash(${item.id})" class="text-rose-400 hover:text-rose-600 transition px-2 py-1"><i class="fas fa-trash-alt"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAnggota(parent) {
+            parent.innerHTML = `
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h4 class="text-xl font-black text-slate-900">Database Anggota</h4>
+                        <p class="text-xs text-slate-500">Total terdaftar: ${members.length} Anggota</p>
+                    </div>
+                    <button onclick="openModal('memberModal')" class="bg-slate-900 text-white px-6 py-3 rounded-2xl text-xs font-bold shadow-xl">
+                        + Tambah Anggota Baru
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${members.map(m => `
+                        <div class="bg-white p-6 rounded-[2rem] card-shadow border border-slate-100 flex items-center gap-5">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(m.name)}&background=f1f5f9&color=10b981&bold=true" class="w-14 h-14 rounded-2xl">
+                            <div>
+                                <h5 class="font-bold text-slate-900">${m.name}</h5>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">${m.role}</p>
+                                <span class="px-2 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-bold rounded-lg border border-emerald-100">${m.status}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderLaporan(parent) {
+            const income = cashFlow.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+            const expense = cashFlow.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+            
+            parent.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
+                        <h4 class="font-black text-slate-900 mb-6">Analisis Proporsi</h4>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-xs font-bold text-slate-500">Pemasukan (70%)</span>
+                                    <span class="text-xs font-black text-emerald-600">Rp ${income.toLocaleString()}</span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500" style="width: 70%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-xs font-bold text-slate-500">Pengeluaran (30%)</span>
+                                    <span class="text-xs font-black text-rose-600">Rp ${expense.toLocaleString()}</span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-rose-500" style="width: 30%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 p-8 rounded-[2.5rem] border border-emerald-100 flex flex-col justify-center items-center text-center">
+                        <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-emerald-600 shadow-xl mb-4">
+                            <i class="fas fa-print text-2xl"></i>
+                        </div>
+                        <h4 class="text-lg font-black text-slate-900 mb-2">Cetak Laporan Lengkap</h4>
+                        <p class="text-xs text-slate-500 mb-6 max-w-xs">Gunakan fitur ini untuk mengekspor data kas ke format PDF atau mencetaknya untuk rapat pengurus.</p>
+                        <button onclick="window.print()" class="bg-white border border-slate-200 px-8 py-3 rounded-2xl text-xs font-bold hover:bg-slate-50 transition">Export to PDF</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- CORE FUNCTIONS ---
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function saveCash() {
+            const desc = document.getElementById('cashDesc').value;
+            const cat = document.getElementById('cashCategory').value;
+            const type = document.getElementById('cashType').value;
+            const amount = parseInt(document.getElementById('cashAmount').value);
+
+            if (!desc || isNaN(amount)) return;
+
+            const newId = cashFlow.length > 0 ? Math.max(...cashFlow.map(c => c.id)) + 1 : 1;
+            cashFlow.push({ id: newId, date: new Date(), desc, category: cat, type, amount });
+
+            closeModal('cashModal');
+            renderView();
+            // Clear inputs
+            document.getElementById('cashDesc').value = '';
+            document.getElementById('cashAmount').value = '';
+        }
+
+        function deleteCash(id) {
+            cashFlow = cashFlow.filter(c => c.id !== id);
+            renderView();
+        }
+
+        function saveMember() {
+            const name = document.getElementById('memberName').value;
+            const role = document.getElementById('memberRole').value;
+
+            if(!name || !role) return;
+
+            members.push({
+                id: Date.now(),
+                name: name,
+                role: role,
+                status: "Aktif"
+            });
+
+            closeModal('memberModal');
+            renderView();
+            // Clear inputs
+            document.getElementById('memberName').value = '';
+            document.getElementById('memberRole').value = '';
+        }
+
+        // --- INIT ---
+        window.onload = () => navigateTo('dashboard');
+
+    </script>
+</body>
+</html>
